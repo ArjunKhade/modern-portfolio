@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Education } from '../models/models';
+import { SpotlightDirective } from '../shared/spotlight.directive';
 
 @Component({
   selector: 'app-education',
   templateUrl: './education.component.html',
   styleUrls: ['./education.component.css'],
-  imports: [CommonModule]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SpotlightDirective]
 })
 export class EducationComponent {
   educationList: Education[] = [

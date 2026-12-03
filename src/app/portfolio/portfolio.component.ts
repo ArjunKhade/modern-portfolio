@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { BanerComponent } from '../baner/baner.component';
 import { PersonalInformationComponent } from '../personal-information/personal-information.component';
 import { SkillsComponent } from '../skills/skills.component';
@@ -11,8 +10,8 @@ import { ContactComponent } from '../contact/contact.component';
 @Component({
   selector: 'app-portfolio',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     BanerComponent,
     PersonalInformationComponent,
     SkillsComponent,

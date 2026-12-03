@@ -21,15 +21,16 @@ describe('ProjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show the Namaste React project with its Vercel demo link', () => {
+  it('should show the Online Food Ordering App project first with its Vercel demo link', () => {
+    expect(component.projects[0]?.title).toBe('Online Food Ordering App');
     const project = component.projects.find(
-      item => item.title === 'Namaste React – Restaurant Discovery App'
+      item => item.title === 'Online Food Ordering App'
     );
 
     expect(project?.demoUrl).toBe('https://namaste-react-woad.vercel.app/');
 
     const demoLink = fixture.nativeElement.querySelector(
-      'a[aria-label="Live Demo link for Namaste React – Restaurant Discovery App"]'
+      'a[aria-label="Live Demo link for Online Food Ordering App"]'
     ) as HTMLAnchorElement;
     expect(demoLink).toBeTruthy();
     expect(demoLink.href).toBe('https://namaste-react-woad.vercel.app/');

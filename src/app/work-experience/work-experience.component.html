@@ -16,47 +16,93 @@
 
     <!-- Timeline Wrapper -->
     <div class="timeline-wrapper">
-      <div
-        class="timeline-item"
-        *ngFor="let item of workExpList"
-      >
-        <!-- Timeline Marker Node -->
-        <div class="timeline-marker">
-          <div class="marker-dot"></div>
-          <div class="marker-pulse"></div>
-        </div>
-
-        <!-- Experience Content Card -->
-        <div class="experience-card glass-card">
-          <div class="experience-header">
-            <div>
-              <span class="company-badge font-mono">
-                <i class="bx bx-buildings"></i> {{ item.company }}
-              </span>
-              <h3 class="role-title">{{ item.role }}</h3>
-            </div>
-            <div class="duration-pill font-mono">
-              <i class="bx bx-calendar"></i>
-              <span>{{ item.duration }}</span>
-            </div>
+      @for (item of workExpList; track item.company + item.duration) {
+        <div class="timeline-item">
+          <!-- Timeline Marker Node -->
+          <div class="timeline-marker">
+            <div class="marker-dot"></div>
+            <div class="marker-pulse"></div>
           </div>
 
-          <!-- Metrics Badges -->
-          <div class="metrics-row" *ngIf="item.metrics">
-            <span class="metric-pill" *ngFor="let metric of item.metrics">
-              <i class="bx bx-trending-up"></i> {{ metric }}
-            </span>
-          </div>
+          <!-- Experience Content Card -->
+          <div class="experience-card glass-card" appSpotlight>
+            <div class="experience-header">
+              <div>
+                <span class="company-badge font-mono">
+                  <i class="bx bx-buildings"></i> {{ item.company }}
+                </span>
+                <h3 class="role-title">{{ item.role }}</h3>
+              </div>
+              <div class="duration-pill font-mono">
+                <i class="bx bx-calendar"></i>
+                <span>{{ item.duration }}</span>
+              </div>
+            </div>
 
-          <!-- Description Bullet List -->
-          <ul class="experience-bullets">
-            <li *ngFor="let desc of item.description">
-              <i class="bx bx-chevron-right bullet-icon"></i>
-              <span>{{ desc }}</span>
-            </li>
-          </ul>
+            <!-- Career Progression Stepper -->
+            @if (item.progression && item.progression.length > 0) {
+              <div class="progression-track" aria-label="Career Progression">
+                <div class="progression-steps">
+                  @for (step of item.progression; track step.title; let last = $last) {
+                    <div class="progression-step" [class.current]="step.current">
+                      <span class="step-dot"></span>
+                      <div class="step-info">
+                        <span class="step-title">{{ step.title }}</span>
+                        @if (step.period) {
+                          <span class="step-period font-mono">{{ step.period }}</span>
+                        }
+                      </div>
+                    </div>
+                    @if (!last) {
+                      <i class="bx bx-right-arrow-alt progression-arrow" aria-hidden="true"></i>
+                    }
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Metrics Badges -->
+            @if (item.metrics) {
+              <div class="metrics-row">
+                @for (metric of item.metrics; track metric) {
+                  <span class="metric-pill">
+                    <i class="bx bx-trending-up"></i> {{ metric }}
+                  </span>
+                }
+              </div>
+            }
+
+            <!-- Description Bullet List -->
+            <ul class="experience-bullets">
+              @for (desc of (showAllBullets() ? item.description : (item.description | slice: 0 : 6)); track desc) {
+                <li>
+                  <i class="bx bx-chevron-right bullet-icon"></i>
+                  <span>{{ desc }}</span>
+                </li>
+              }
+            </ul>
+
+            @if (item.description.length > 6) {
+              <div class="experience-footer">
+                <button
+                  type="button"
+                  class="toggle-bullets-btn font-mono"
+                  (click)="toggleBullets()"
+                >
+                  <span>
+                    {{ showAllBullets() ? 'Show Key Highlights' : 'View All ' + item.description.length + ' Responsibilities' }}
+                  </span>
+                  <i
+                    class="bx"
+                    [class.bx-chevron-up]="showAllBullets()"
+                    [class.bx-chevron-down]="!showAllBullets()"
+                  ></i>
+                </button>
+              </div>
+            }
+          </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 </section>

@@ -1,20 +1,26 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SpotlightDirective } from '../shared/spotlight.directive';
 
 @Component({
   selector: 'app-contact',
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.css'],
-  imports: [CommonModule, FormsModule]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, SpotlightDirective]
 })
-export class ContactComponent {
-  email = 'khadearjun@gmail.com';
-  phone = '+91 9545176916 / 8788225355';
-  location = 'Pune, Maharashtra, India';
+export class ContactComponent implements OnDestroy {
+  readonly email = 'khadearjun@gmail.com';
+  readonly phone = '+91 9545176916 / 8788225355';
+  readonly location = 'Pune, Maharashtra, India';
 
-  isCopied = false;
-  copyTimeout: any;
+  readonly isCopied = signal(false);
+  readonly isSubmitting = signal(false);
+  readonly submitSuccess = signal(false);
+
+  private copyTimeout?: ReturnType<typeof setTimeout>;
+  private submitTimeout?: ReturnType<typeof setTimeout>;
+  private resetTimeout?: ReturnType<typeof setTimeout>;
 
   formData = {
     name: '',
@@ -23,12 +29,7 @@ export class ContactComponent {
     message: ''
   };
 
-  isSubmitting = false;
-  submitSuccess = false;
-
-  constructor(private cdr: ChangeDetectorRef) {}
-
-  socialLinks = [
+  readonly socialLinks = [
     {
       name: 'LinkedIn',
       icon: 'bxl-linkedin',
@@ -66,47 +67,45 @@ export class ContactComponent {
     },
   ];
 
-  copyEmail() {
-    navigator.clipboard.writeText(this.email).then(() => {
-      this.isCopied = true;
-      this.cdr.markForCheck();
+  ngOnDestroy(): void {
+    if (this.copyTimeout) clearTimeout(this.copyTimeout);
+    if (this.submitTimeout) clearTimeout(this.submitTimeout);
+    if (this.resetTimeout) clearTimeout(this.resetTimeout);
+  }
+
+  copyEmail(): void {
+    navigator.clipboard?.writeText(this.email).then(() => {
+      this.isCopied.set(true);
       if (this.copyTimeout) clearTimeout(this.copyTimeout);
-      this.copyTimeout = setTimeout(() => {
-        this.isCopied = false;
-        this.cdr.markForCheck();
-      }, 2500);
+      this.copyTimeout = setTimeout(() => this.isCopied.set(false), 2500);
     });
   }
 
-  sendMessage(event: Event) {
+  sendMessage(event: Event): void {
     event.preventDefault();
     if (!this.formData.name || !this.formData.email || !this.formData.message) {
       alert('Please fill out all required fields.');
       return;
     }
 
-    this.isSubmitting = true;
-    this.cdr.markForCheck();
+    this.isSubmitting.set(true);
 
-    setTimeout(() => {
-      this.isSubmitting = false;
-      this.submitSuccess = true;
-      // Pre-fill mailto fallback
+    this.submitTimeout = setTimeout(() => {
+      this.isSubmitting.set(false);
+      this.submitSuccess.set(true);
       const mailtoUrl = `mailto:${this.email}?subject=${encodeURIComponent(this.formData.subject || 'Portfolio Inquiry')}&body=${encodeURIComponent(
         `Hi Arjun,\n\nName: ${this.formData.name}\nEmail: ${this.formData.email}\n\n${this.formData.message}`
       )}`;
       window.open(mailtoUrl, '_blank');
-      this.cdr.markForCheck();
 
-      setTimeout(() => {
-        this.submitSuccess = false;
+      this.resetTimeout = setTimeout(() => {
+        this.submitSuccess.set(false);
         this.formData = { name: '', email: '', subject: '', message: '' };
-        this.cdr.markForCheck();
       }, 4000);
     }, 600);
   }
 
-  scrollToTop(event: Event) {
+  scrollToTop(event: Event): void {
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

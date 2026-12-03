@@ -4,15 +4,23 @@
 
 /* Category Filter Tabs */
 .category-tabs-wrapper {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   margin-bottom: 3rem;
   overflow-x: auto;
+  scrollbar-width: none;
   padding-bottom: 0.5rem;
+}
+
+.category-tabs-wrapper::-webkit-scrollbar {
+  display: none;
 }
 
 .category-tabs {
   display: inline-flex;
+  flex-shrink: 0;
   gap: 0.6rem;
   padding: 0.45rem;
   border-radius: var(--radius-full);
@@ -192,11 +200,11 @@
   text-align: right;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .category-tabs-wrapper {
     justify-content: flex-start;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.5rem;
+    padding: 0.15rem 0.15rem 0.5rem;
   }
 
   .category-tabs {
@@ -223,4 +231,78 @@
   .skill-name {
     font-size: 1rem;
   }
+}
+
+/* Toolbar & Live Search */
+.skills-toolbar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.skills-toolbar .category-tabs-wrapper {
+  margin-bottom: 0;
+}
+
+.cat-count {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+
+.category-btn.active .cat-count {
+  background: rgba(7, 9, 14, 0.22);
+}
+
+.skill-search-box {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+}
+
+.skill-search-box i {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.skill-search-input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.65rem;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.skill-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.12);
+}
+
+.skill-search-input::placeholder {
+  color: var(--text-dim);
+}
+
+.skills-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
 }

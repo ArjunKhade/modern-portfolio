@@ -172,8 +172,13 @@ body {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-lg);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
   box-shadow: var(--shadow-glass);
+  position: relative;
 }
 
 .glass-card:hover {
@@ -181,6 +186,39 @@ body {
   background: var(--bg-card-hover);
   transform: translateY(-4px);
   box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 245, 160, 0.12);
+}
+
+/* Interactive Cursor Spotlight Card */
+.spotlight-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  overflow: hidden;
+}
+
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    rgba(0, 245, 160, 0.12),
+    rgba(0, 210, 255, 0.05) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Modern Button System */
@@ -304,6 +342,7 @@ body {
   border-radius: 50%;
   filter: blur(110px);
   opacity: 0.18;
+  will-change: transform, opacity;
   animation: pulse-glow 8s ease-in-out infinite;
 }
 
@@ -333,11 +372,22 @@ body {
   animation-delay: -2s;
 }
 
-/* Section Spacing */
+/* Section Spacing & Render Performance */
 section.portfolio-section {
   padding: 6rem 0;
   position: relative;
   z-index: 1;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media (max-width: 768px) {

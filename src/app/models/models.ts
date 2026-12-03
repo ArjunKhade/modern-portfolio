@@ -12,6 +12,11 @@ export interface WorkExperience {
   duration: string;
   description: string[];
   metrics?: string[];
+  progression?: Array<{
+    title: string;
+    period?: string;
+    current?: boolean;
+  }>;
 }
 
 export interface Skill {
@@ -34,5 +39,6 @@ export interface Project {
   githubUrl?: string;
   npmUrl?: string;
   icon?: string;
+  imageUrl?: string;
   techBadges?: string[];
 }

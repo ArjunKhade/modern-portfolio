@@ -1,4 +1,9 @@
-<header class="navbar-wrapper" [class.scrolled]="isScrolled">
+<header class="navbar-wrapper" [class.scrolled]="isScrolled()">
+  <!-- Top Scroll Progress Hairline -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" [style.width.%]="scrollProgress()"></div>
+  </div>
+
   <div class="nav-container">
     <!-- Brand Logo -->
     <a href="#home" class="brand" (click)="scrollToSection('#home', $event)">
@@ -12,16 +17,18 @@
     <!-- Desktop Navigation Links -->
     <nav class="desktop-nav" aria-label="Main Navigation">
       <ul class="nav-list">
-        <li *ngFor="let item of navItems">
-          <a
-            [href]="item.link"
-            class="nav-link"
-            [class.active]="!isUpskillActive() && !isResumeBuilderActive() && activeSection === item.link.substring(1)"
-            (click)="scrollToSection(item.link, $event)"
-          >
-            {{ item.label }}
-          </a>
-        </li>
+        @for (item of navItems; track item.link) {
+          <li>
+            <a
+              [href]="item.link"
+              class="nav-link"
+              [class.active]="!isUpskillActive() && !isResumeBuilderActive() && activeSection() === item.link.substring(1)"
+              (click)="scrollToSection(item.link, $event)"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
 
         <!-- Upskills Direct Link -->
         <li>
@@ -29,7 +36,7 @@
             routerLink="/upskill"
             class="nav-link"
             [class.active]="isUpskillActive()"
-            (click)="onUpskillClick($event)"
+            (click)="onUpskillClick()"
           >
             Upskills
           </a>
@@ -41,7 +48,7 @@
             routerLink="/resume-builder"
             class="nav-link"
             [class.active]="isResumeBuilderActive()"
-            (click)="onResumeBuilderClick($event)"
+            (click)="onResumeBuilderClick()"
           >
             Resume Builder
           </a>
@@ -49,8 +56,19 @@
       </ul>
     </nav>
 
-    <!-- Actions: Resume CTA & Mobile Toggle -->
+    <!-- Actions: Command Palette, Resume CTA & Mobile Toggle -->
     <div class="nav-actions">
+      <button
+        type="button"
+        class="cmd-trigger-btn"
+        (click)="openPalette()"
+        aria-label="Open Quick Command Palette (Ctrl+K)"
+        title="Quick Command Palette (Ctrl+K)"
+      >
+        <i class="bx bx-search"></i>
+        <kbd class="font-mono">⌘K</kbd>
+      </button>
+
       <a
         [href]="resumeUrl"
         download="ArjunKhade_Resume.pdf"
@@ -63,49 +81,50 @@
 
       <!-- Mobile Hamburger Button -->
       <button
+        type="button"
         class="mobile-menu-btn"
         (click)="toggleMobileMenu()"
-        [attr.aria-expanded]="isMobileMenuOpen"
+        [attr.aria-expanded]="isMobileMenuOpen()"
         aria-label="Toggle Navigation Menu"
       >
-        <i class="bx" [class.bx-menu]="!isMobileMenuOpen" [class.bx-x]="isMobileMenuOpen"></i>
+        <i class="bx" [class.bx-menu]="!isMobileMenuOpen()" [class.bx-x]="isMobileMenuOpen()"></i>
       </button>
     </div>
   </div>
 
   <!-- Mobile Drawer Menu -->
-  <div class="mobile-drawer" [class.open]="isMobileMenuOpen">
+  <div class="mobile-drawer" [class.open]="isMobileMenuOpen()">
     <ul class="mobile-nav-list">
-      <li *ngFor="let item of navItems">
-        <a
-          [href]="item.link"
-          class="mobile-nav-link"
-          [class.active]="!isUpskillActive() && !isResumeBuilderActive() && activeSection === item.link.substring(1)"
-          (click)="scrollToSection(item.link, $event)"
-        >
-          {{ item.label }}
-        </a>
-      </li>
+      @for (item of navItems; track item.link) {
+        <li>
+          <a
+            [href]="item.link"
+            class="mobile-nav-link"
+            [class.active]="!isUpskillActive() && !isResumeBuilderActive() && activeSection() === item.link.substring(1)"
+            (click)="scrollToSection(item.link, $event)"
+          >
+            {{ item.label }}
+          </a>
+        </li>
+      }
 
-      <!-- Mobile Upskill Direct Link -->
       <li>
         <a
           routerLink="/upskill"
           class="mobile-nav-link"
           [class.active]="isUpskillActive()"
-          (click)="onUpskillClick($event)"
+          (click)="onUpskillClick()"
         >
           Upskills
         </a>
       </li>
 
-      <!-- Mobile Resume Builder Direct Link -->
       <li>
         <a
           routerLink="/resume-builder"
           class="mobile-nav-link"
           [class.active]="isResumeBuilderActive()"
-          (click)="onResumeBuilderClick($event)"
+          (click)="onResumeBuilderClick()"
         >
           Resume Builder
         </a>
@@ -119,3 +138,58 @@
     </ul>
   </div>
 </header>
+
+<!-- Email Copied Toast -->
+@if (emailCopied()) {
+  <div class="nav-toast font-mono" role="status">
+    <i class="bx bx-check-circle"></i>
+    <span>Copied khadearjun&#64;gmail.com to clipboard</span>
+  </div>
+}
+
+<!-- Quick Command Palette Modal -->
+@if (isPaletteOpen()) {
+  <div class="palette-backdrop" (click)="closePalette()" role="dialog" aria-modal="true" aria-label="Quick Command Palette">
+    <div class="palette-modal" (click)="$event.stopPropagation()">
+      <div class="palette-search-row">
+        <i class="bx bx-terminal palette-search-icon"></i>
+        <input
+          id="cmd-palette-input"
+          type="text"
+          class="palette-input"
+          placeholder="Type a command or jump to section..."
+          [value]="paletteQuery()"
+          (input)="onPaletteQueryChange($any($event.target).value)"
+          autocomplete="off"
+        />
+        <button type="button" class="palette-esc font-mono" (click)="closePalette()">ESC</button>
+      </div>
+
+      <div class="palette-results">
+        @for (action of filteredPaletteActions(); track action.id; let i = $index) {
+          <button
+            type="button"
+            class="palette-item"
+            [class.selected]="selectedPaletteIndex() === i"
+            (mouseenter)="selectedPaletteIndex.set(i)"
+            (click)="executePaletteAction(action)"
+          >
+            <div class="palette-item-left">
+              <i class="bx {{ action.icon }}"></i>
+              <span>{{ action.label }}</span>
+            </div>
+            <span class="palette-item-hint font-mono">{{ action.hint }}</span>
+          </button>
+        } @empty {
+          <div class="palette-empty font-mono">No matching commands found.</div>
+        }
+      </div>
+
+      <div class="palette-footer font-mono">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Execute</span>
+        <span><kbd>ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+}

@@ -222,6 +222,24 @@
   position: relative;
   width: 100%;
   max-width: 420px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.stat-card:hover {
+  background: rgba(0, 245, 160, 0.06);
+  transform: translateY(-2px);
 }
 
 .profile-avatar-frame {

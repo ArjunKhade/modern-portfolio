@@ -16,134 +16,182 @@
 
     <!-- Filter Buttons -->
     <div class="project-filters">
-      <button
-        *ngFor="let f of filters"
-        class="filter-pill-btn"
-        [class.active]="activeFilter === f.key"
-        (click)="setFilter(f.key)"
-      >
-        {{ f.label }}
-      </button>
+      @for (f of filters; track f.key) {
+        <button
+          type="button"
+          class="filter-pill-btn"
+          [class.active]="activeFilter() === f.key"
+          (click)="setFilter(f.key)"
+        >
+          <span>{{ f.label }}</span>
+          <span class="filter-count font-mono">{{ getFilterCount(f.key) }}</span>
+        </button>
+      }
     </div>
 
     <!-- Project Cards Grid -->
     <div class="projects-grid">
-      <div
-        class="project-card glass-card"
-        *ngFor="let project of filteredProjects; let i = index"
-        [class.featured-border]="project.featured"
-      >
-        <!-- Card Top Bar -->
-        <div class="card-header-bar">
-          <div class="project-icon-box">
-            <i class="bx {{ project.icon || 'bx-code' }}"></i>
-          </div>
-          <div class="project-links">
-            <a
-              *ngIf="project.npmUrl"
-              [href]="project.npmUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="icon-link-btn"
-              title="npm Package"
-              [attr.aria-label]="'npm package link for ' + project.title"
-            >
-              <i class="bx bx-package"></i>
-            </a>
-            <a
-              *ngIf="project.demoUrl"
-              [href]="project.demoUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="icon-link-btn"
-              title="Live Demo"
-              [attr.aria-label]="'Live Demo link for ' + project.title"
-            >
-              <i class="bx bx-link-external"></i>
-            </a>
-            <a
-              *ngIf="project.githubUrl"
-              [href]="project.githubUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="icon-link-btn"
-              title="Source Code"
-              [attr.aria-label]="'GitHub Repository link for ' + project.title"
-            >
-              <i class="bx bxl-github"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- Project Title & Category -->
-        <div class="card-body">
-          <h3 class="project-title">{{ project.title }}</h3>
-
-          <!-- Tech Stack Pills -->
-          <div class="tech-tags-list">
-            <span class="tech-pill" *ngFor="let badge of project.techBadges">
-              {{ badge }}
-            </span>
+      @for (project of filteredProjects(); track project.title) {
+        <div
+          class="project-card glass-card"
+          appSpotlight
+          [class.featured-border]="project.featured"
+        >
+          <!-- Card Top Bar -->
+          <div class="card-header-bar">
+            <div class="project-icon-box">
+              <i class="bx {{ project.icon || 'bx-code' }}"></i>
+            </div>
+            <div class="project-links">
+              @if (project.npmUrl) {
+                <a
+                  [href]="project.npmUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="icon-link-btn"
+                  title="npm Package"
+                  [attr.aria-label]="'npm package link for ' + project.title"
+                >
+                  <i class="bx bx-package"></i>
+                </a>
+              }
+              @if (project.demoUrl) {
+                <a
+                  [href]="project.demoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="icon-link-btn"
+                  title="Live Demo"
+                  [attr.aria-label]="'Live Demo link for ' + project.title"
+                >
+                  <i class="bx bx-link-external"></i>
+                </a>
+              }
+              @if (project.githubUrl) {
+                <a
+                  [href]="project.githubUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="icon-link-btn"
+                  title="Source Code"
+                  [attr.aria-label]="'GitHub Repository link for ' + project.title"
+                >
+                  <i class="bx bxl-github"></i>
+                </a>
+              }
+            </div>
           </div>
 
-          <!-- Description Bullet Highlights -->
-          <ul class="project-highlights">
-            <li *ngFor="let point of project.description | slice: 0 : 2">
-              <i class="bx bx-check text-primary"></i>
-              <span>{{ point }}</span>
-            </li>
-          </ul>
+          <!-- Project Title & Category -->
+          <div class="card-body">
+            @if (project.imageUrl) {
+              @if (project.demoUrl) {
+                <a
+                  [href]="project.demoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-preview-frame project-preview-link"
+                  [attr.aria-label]="'Open live demo for ' + project.title"
+                >
+                  <img
+                    [src]="project.imageUrl"
+                    [alt]="project.title + ' preview'"
+                    class="project-preview-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              } @else {
+                <div class="project-preview-frame">
+                  <img
+                    [src]="project.imageUrl"
+                    [alt]="project.title + ' preview'"
+                    class="project-preview-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              }
+            }
 
-          <!-- Expandable extra details -->
-          <div class="extra-details" *ngIf="expandedProjectIndex === i">
-            <ul class="project-highlights extra-list">
-              <li *ngFor="let point of project.description | slice: 2">
-                <i class="bx bx-check text-primary"></i>
-                <span>{{ point }}</span>
-              </li>
+            <h3 class="project-title">{{ project.title }}</h3>
+
+            <!-- Tech Stack Pills -->
+            <div class="tech-tags-list">
+              @for (badge of project.techBadges; track badge) {
+                <span class="tech-pill">{{ badge }}</span>
+              }
+            </div>
+
+            <!-- Description Bullet Highlights -->
+            <ul class="project-highlights">
+              @for (point of project.description | slice: 0 : 2; track point) {
+                <li>
+                  <i class="bx bx-check text-primary"></i>
+                  <span>{{ point }}</span>
+                </li>
+              }
             </ul>
-          </div>
-        </div>
 
-        <!-- Card Footer Action -->
-        <div class="card-footer">
-          <button
-            class="expand-btn font-mono"
-            (click)="toggleExpand(i)"
-            *ngIf="project.description.length > 2"
-          >
-            <span>{{ expandedProjectIndex === i ? 'Show Less' : 'Architecture Highlights' }}</span>
-            <i
-              class="bx"
-              [class.bx-chevron-down]="expandedProjectIndex !== i"
-              [class.bx-chevron-up]="expandedProjectIndex === i"
-            ></i>
-          </button>
-          
-          <div class="footer-links-group">
-            <a
-              *ngIf="project.npmUrl"
-              [href]="project.npmUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="npm-badge-link font-mono"
-            >
-              <i class="bx bx-package"></i>
-              <span>npm v1.0.1</span>
-            </a>
-            <a
-            *ngIf="project.demoUrl"
-            [href]="project.demoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="live-action-btn"
-          >
-            <span>Live Demo</span>
-            <i class="bx bx-right-arrow-alt"></i>
-          </a>
+            <!-- Expandable extra details -->
+            @if (expandedProjectTitle() === project.title) {
+              <div class="extra-details">
+                <ul class="project-highlights extra-list">
+                  @for (point of project.description | slice: 2; track point) {
+                    <li>
+                      <i class="bx bx-check text-primary"></i>
+                      <span>{{ point }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+
+          <!-- Card Footer Action -->
+          <div class="card-footer">
+            @if (project.description.length > 2) {
+              <button
+                type="button"
+                class="expand-btn font-mono"
+                (click)="toggleExpand(project.title)"
+              >
+                <span>{{ expandedProjectTitle() === project.title ? 'Show Less' : 'Architecture Highlights' }}</span>
+                <i
+                  class="bx"
+                  [class.bx-chevron-down]="expandedProjectTitle() !== project.title"
+                  [class.bx-chevron-up]="expandedProjectTitle() === project.title"
+                ></i>
+              </button>
+            }
+
+            <div class="footer-links-group">
+              @if (project.npmUrl) {
+                <a
+                  [href]="project.npmUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="npm-badge-link font-mono"
+                >
+                  <i class="bx bx-package"></i>
+                  <span>npm v1.0.1</span>
+                </a>
+              }
+              @if (project.demoUrl) {
+                <a
+                  [href]="project.demoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="live-action-btn"
+                >
+                  <span>Live Demo</span>
+                  <i class="bx bx-right-arrow-alt"></i>
+                </a>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 </section>

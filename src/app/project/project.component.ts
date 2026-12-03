@@ -1,18 +1,22 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { SlicePipe } from '@angular/common';
 import { Project } from '../models/models';
+import { SpotlightDirective } from '../shared/spotlight.directive';
+
+type ProjectFilter = 'all' | 'opensource' | 'ai' | 'fullstack' | 'frontend';
 
 @Component({
   selector: 'app-project',
   templateUrl: './project.component.html',
   styleUrls: ['./project.component.css'],
-  imports: [CommonModule]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SlicePipe, SpotlightDirective]
 })
 export class ProjectComponent {
-  activeFilter: 'all' | 'opensource' | 'ai' | 'fullstack' | 'frontend' = 'all';
-  expandedProjectIndex: number | null = null;
+  readonly activeFilter = signal<ProjectFilter>('all');
+  readonly expandedProjectTitle = signal<string | null>(null);
 
-  filters = [
+  readonly filters: Array<{ key: ProjectFilter; label: string }> = [
     { key: 'all', label: 'All Projects' },
     { key: 'opensource', label: 'Open Source & npm' },
     { key: 'ai', label: 'AI & Microservices' },
@@ -22,12 +26,29 @@ export class ProjectComponent {
 
   projects: Project[] = [
     {
+      title: 'Online Food Ordering App',
+      category: 'frontend',
+      featured: true,
+      technology: 'React 18, React Router DOM, Parcel, JavaScript, CSS',
+      techBadges: ['React 18', 'React Router', 'Parcel', 'JavaScript', 'Responsive UI'],
+      icon: 'bx-restaurant',
+      imageUrl: 'assets/projects/namaste-react.webp',
+      demoUrl: 'https://namaste-react-woad.vercel.app/',
+      githubUrl: 'https://github.com/ArjunKhade/Namaste-React',
+      description: [
+        'Built a responsive restaurant discovery app with restaurant search and a top-rated restaurant filter.',
+        'Implemented restaurant detail pages with menu information and a lazy-loaded grocery route using React Router.',
+        'Bundled the application with Parcel and configured client-side routing for production hosting on Vercel and GitHub Pages.'
+      ],
+    },
+    {
       title: 'ngx-swipe-action – Angular Swipe & Gesture Library',
       category: 'opensource',
       featured: true,
       technology: 'Angular 18+, TypeScript, Standalone Directives, Touch & Pointer API, ng-packagr, npm, Vercel',
       techBadges: ['Angular 18+', 'npm Package', 'Open Source', 'Touch Gestures', 'Standalone Directive', 'Zero Deps'],
       icon: 'bx-package',
+      imageUrl: 'assets/projects/ngx-swipe-action.webp',
       demoUrl: 'https://ngx-swipe-action.vercel.app/',
       npmUrl: 'https://www.npmjs.com/package/ngx-swipe-action/v/1.0.1',
       githubUrl: 'https://github.com/ArjunKhade',
@@ -76,6 +97,7 @@ export class ProjectComponent {
       technology: 'React.js, Redux Toolkit, OpenAI API, TMDB API, Firebase Auth & Hosting, Tailwind CSS',
       techBadges: ['React.js', 'Redux Toolkit', 'OpenAI API', 'TMDB API', 'Firebase', 'Tailwind CSS'],
       icon: 'bx-movie-play',
+      imageUrl: 'assets/projects/netflix-gpt.webp',
       demoUrl: 'https://arjunkhade.github.io/netflix-gpt/',
       githubUrl: 'https://github.com/ArjunKhade',
       description: [
@@ -92,6 +114,7 @@ export class ProjectComponent {
       technology: 'Angular v22, TypeScript, Angular Signals, Zoneless Change Detection, PWA & SwUpdate, pdfjs-dist, mammoth, html2canvas, jsPDF',
       techBadges: ['Angular v22', 'Signals', 'Zoneless', 'PWA & Offline', 'ATS Parser', 'PDF Engine'],
       icon: 'bx-code-alt',
+      imageUrl: 'assets/projects/developer-portfolio.webp',
       demoUrl: 'https://www.cdacengineer.in/',
       githubUrl: 'https://github.com/ArjunKhade/modern-portfolio',
       description: [
@@ -156,6 +179,7 @@ export class ProjectComponent {
       technology: 'Angular 21, Signals, TypeScript, Template-driven Forms, Clean Architecture',
       techBadges: ['Angular 21', 'Signals', 'TypeScript', 'Reactive State', 'Responsive'],
       icon: 'bx-task',
+      imageUrl: 'assets/projects/task-tracker.webp',
       demoUrl: 'https://arjunkhade.github.io/my-task/',
       githubUrl: 'https://github.com/ArjunKhade',
       description: [
@@ -165,41 +189,32 @@ export class ProjectComponent {
         'Ensured full responsive fidelity across mobile, tablet, and ultra-wide displays.'
       ],
     },
-    {
-      title: 'Namaste React – Restaurant Discovery App',
-      category: 'frontend',
-      featured: false,
-      technology: 'React 18, React Router DOM, Parcel, JavaScript, CSS',
-      techBadges: ['React 18', 'React Router', 'Parcel', 'JavaScript', 'Responsive UI'],
-      icon: 'bx-restaurant',
-      demoUrl: 'https://namaste-react-woad.vercel.app/',
-      githubUrl: 'https://github.com/ArjunKhade/Namaste-React',
-      description: [
-        'Built a responsive restaurant discovery app with restaurant search and a top-rated restaurant filter.',
-        'Implemented restaurant detail pages with menu information and a lazy-loaded grocery route using React Router.',
-        'Bundled the application with Parcel and configured client-side routing for production hosting on Vercel and GitHub Pages.'
-      ],
-    },
   ];
 
-  get filteredProjects(): Project[] {
-    if (this.activeFilter === 'all') {
+  readonly filteredProjects = computed(() => this.filterProjectsBy(this.activeFilter()));
+
+  getFilterCount(filter: ProjectFilter): number {
+    return this.filterProjectsBy(filter).length;
+  }
+
+  private filterProjectsBy(filter: ProjectFilter): Project[] {
+    if (filter === 'all') {
       return this.projects;
     }
-    if (this.activeFilter === 'opensource') {
+    if (filter === 'opensource') {
       return this.projects.filter(p => p.category === 'opensource' || !!p.npmUrl);
     }
-    if (this.activeFilter === 'frontend') {
+    if (filter === 'frontend') {
       return this.projects.filter(p => p.category === 'frontend' || p.category === 'opensource');
     }
-    return this.projects.filter(p => p.category === this.activeFilter);
+    return this.projects.filter(p => p.category === filter);
   }
 
-  setFilter(filter: any) {
-    this.activeFilter = filter;
+  setFilter(filter: ProjectFilter): void {
+    this.activeFilter.set(filter);
   }
 
-  toggleExpand(index: number) {
-    this.expandedProjectIndex = this.expandedProjectIndex === index ? null : index;
+  toggleExpand(title: string): void {
+    this.expandedProjectTitle.update(curr => (curr === title ? null : title));
   }
 }

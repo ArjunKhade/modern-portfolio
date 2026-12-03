@@ -14,61 +14,84 @@
       </p>
     </div>
 
-    <!-- Category Filter Tabs -->
-    <div class="category-tabs-wrapper">
-      <div class="category-tabs">
-        <button
-          *ngFor="let cat of categories"
-          class="category-btn"
-          [class.active]="activeCategory === cat.key"
-          (click)="setCategory(cat.key)"
-        >
-          <i class="bx {{ cat.icon }}"></i>
-          <span>{{ cat.label }}</span>
-        </button>
+    <!-- Category Filter Tabs & Quick Search -->
+    <div class="skills-toolbar">
+      <div class="category-tabs-wrapper">
+        <div class="category-tabs">
+          @for (cat of categories; track cat.key) {
+            <button
+              type="button"
+              class="category-btn"
+              [class.active]="activeCategory() === cat.key"
+              (click)="setCategory(cat.key)"
+            >
+              <i class="bx {{ cat.icon }}"></i>
+              <span>{{ cat.label }}</span>
+              <span class="cat-count font-mono">{{ getCategoryCount(cat.key) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="skill-search-box">
+        <i class="bx bx-search"></i>
+        <input
+          type="search"
+          class="skill-search-input"
+          placeholder="Filter skills (e.g. Kafka, Angular)..."
+          [value]="searchQuery()"
+          (input)="onSearchInput($any($event.target).value)"
+          aria-label="Filter skills by name"
+        />
       </div>
     </div>
 
     <!-- Skills Grid -->
     <div class="skills-grid">
-      <div
-        class="skill-card glass-card"
-        *ngFor="let skill of filteredSkills"
-      >
-        <div class="skill-card-top">
-          <div class="skill-icon-wrapper">
-            <img
-              *ngIf="skill.iconUrl"
-              [src]="skill.iconUrl"
-              [alt]="skill.name + ' icon'"
-              class="skill-icon-img"
-              loading="lazy"
-              width="46"
-              height="46"
-            />
-            <i *ngIf="!skill.iconUrl" class="bx {{ skill.icon }} skill-icon"></i>
-          </div>
-          <div class="skill-meta">
-            <span class="skill-badge" [class.badge-expert]="skill.level === 'Expert'">
-              {{ skill.level }}
-            </span>
-            <span class="skill-exp font-mono">{{ skill.experience }}</span>
-          </div>
-        </div>
-
-        <div class="skill-info">
-          <h3 class="skill-name">{{ skill.name }}</h3>
-          <div class="skill-rating-wrapper">
-            <div class="progress-track">
-              <div
-                class="progress-fill"
-                [style.width.%]="skill.rating"
-              ></div>
+      @for (skill of filteredSkills(); track skill.name) {
+        <div class="skill-card glass-card" appSpotlight>
+          <div class="skill-card-top">
+            <div class="skill-icon-wrapper">
+              @if (skill.iconUrl) {
+                <img
+                  [src]="skill.iconUrl"
+                  [alt]="skill.name + ' icon'"
+                  class="skill-icon-img"
+                  loading="lazy"
+                  decoding="async"
+                  width="46"
+                  height="46"
+                />
+              } @else {
+                <i class="bx {{ skill.icon }} skill-icon"></i>
+              }
             </div>
-            <span class="skill-pct font-mono">{{ skill.rating }}%</span>
+            <div class="skill-meta">
+              <span class="skill-badge" [class.badge-expert]="skill.level === 'Expert'">
+                {{ skill.level }}
+              </span>
+              <span class="skill-exp font-mono">{{ skill.experience }}</span>
+            </div>
+          </div>
+
+          <div class="skill-info">
+            <h3 class="skill-name">{{ skill.name }}</h3>
+            <div class="skill-rating-wrapper">
+              <div class="progress-track">
+                <div
+                  class="progress-fill"
+                  [style.width.%]="skill.rating"
+                ></div>
+              </div>
+              <span class="skill-pct font-mono">{{ skill.rating }}%</span>
+            </div>
           </div>
         </div>
-      </div>
+      } @empty {
+        <div class="skills-empty font-mono">
+          No skills match "{{ searchQuery() }}".
+        </div>
+      }
     </div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-<div class="hero-wrapper" id="home">
+<div class="hero-wrapper" id="home" #heroHost>
   <!-- High Graphics Cyber Canvas Background -->
   <canvas #cyberCanvas class="cyber-canvas" aria-hidden="true"></canvas>
   <div class="hero-grid-overlay" aria-hidden="true"></div>
@@ -26,7 +26,7 @@
       <!-- Dynamic Role Typing -->
       <div class="role-container">
         <span class="role-label font-mono">Specializing in: </span>
-        <span class="role-typing">{{ displayedRole }}</span>
+        <span class="role-typing">{{ displayedRole() }}</span>
         <span class="typing-cursor">_</span>
       </div>
 
@@ -77,7 +77,7 @@
 
     <!-- Right Column: High-Tech Profile Graphic -->
     <div class="hero-graphic">
-      <div class="profile-card-glow">
+      <div class="profile-card-glow" #profileCard>
         <!-- Floating Tech Pill 1 -->
         <div class="floating-badge badge-top-left">
           <i class="bx bxl-angular text-red"></i>

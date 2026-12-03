@@ -1,17 +1,21 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { Skill } from '../models/models';
+import { SpotlightDirective } from '../shared/spotlight.directive';
+
+type SkillCategory = 'all' | 'frontend' | 'backend' | 'ai_cloud' | 'database';
 
 @Component({
   selector: 'app-skills',
   templateUrl: './skills.component.html',
   styleUrls: ['./skills.component.css'],
-  imports: [CommonModule]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SpotlightDirective],
 })
 export class SkillsComponent {
-  activeCategory: 'all' | 'frontend' | 'backend' | 'ai_cloud' | 'database' = 'all';
+  readonly activeCategory = signal<SkillCategory>('all');
+  readonly searchQuery = signal('');
 
-  categories = [
+  readonly categories: Array<{ key: SkillCategory; label: string; icon: string }> = [
     { key: 'all', label: 'All Technologies', icon: 'bx-grid-alt' },
     { key: 'frontend', label: 'Frontend & UI', icon: 'bx-layout' },
     { key: 'backend', label: 'Backend & Messaging', icon: 'bx-server' },
@@ -19,7 +23,7 @@ export class SkillsComponent {
     { key: 'ai_cloud', label: 'Cloud, DevOps & Tools', icon: 'bx-cloud' },
   ];
 
-  skills: Skill[] = [
+  readonly skills: Skill[] = [
     // Frontend
     { name: 'Angular (v13 - v22)', level: 'Expert', rating: 92, category: 'frontend', iconUrl: 'https://skillicons.dev/icons?i=angular', experience: '4 Yrs' },
     { name: 'TypeScript', level: 'Expert', rating: 92, category: 'frontend', iconUrl: 'https://skillicons.dev/icons?i=ts', experience: '4 Yrs' },
@@ -57,14 +61,26 @@ export class SkillsComponent {
     { name: 'Vite', level: 'Advanced', rating: 82, category: 'ai_cloud', iconUrl: 'https://skillicons.dev/icons?i=vite', experience: '2+ Yrs' },
   ];
 
-  get filteredSkills(): Skill[] {
-    if (this.activeCategory === 'all') {
-      return this.skills;
-    }
-    return this.skills.filter(s => s.category === this.activeCategory);
+  readonly filteredSkills = computed(() => {
+    const cat = this.activeCategory();
+    const query = this.searchQuery().trim().toLowerCase();
+    return this.skills.filter((s) => {
+      const matchesCat = cat === 'all' || s.category === cat;
+      const matchesQuery = !query || s.name.toLowerCase().includes(query) || s.level.toLowerCase().includes(query);
+      return matchesCat && matchesQuery;
+    });
+  });
+
+  getCategoryCount(category: SkillCategory): number {
+    if (category === 'all') return this.skills.length;
+    return this.skills.filter((s) => s.category === category).length;
   }
 
-  setCategory(category: any) {
-    this.activeCategory = category;
+  setCategory(category: SkillCategory): void {
+    this.activeCategory.set(category);
+  }
+
+  onSearchInput(value: string): void {
+    this.searchQuery.set(value);
   }
 }

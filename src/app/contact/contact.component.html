@@ -19,7 +19,7 @@
       <!-- Left Column: Contact Methods & Socials -->
       <div class="contact-info-col">
         <!-- Direct Quick Reach Card -->
-        <div class="info-card glass-card">
+        <div class="info-card glass-card" appSpotlight>
           <div class="info-item">
             <div class="info-icon">
               <i class="bx bx-envelope"></i>
@@ -29,13 +29,14 @@
               <a [href]="'mailto:' + email" class="info-link font-mono">{{ email }}</a>
             </div>
             <button
+              type="button"
               class="copy-btn"
               (click)="copyEmail()"
               title="Copy Email Address"
-              [class.copied]="isCopied"
+              [class.copied]="isCopied()"
             >
-              <i class="bx" [class.bx-copy]="!isCopied" [class.bx-check]="isCopied"></i>
-              <span>{{ isCopied ? 'Copied!' : 'Copy' }}</span>
+              <i class="bx" [class.bx-copy]="!isCopied()" [class.bx-check]="isCopied()"></i>
+              <span>{{ isCopied() ? 'Copied!' : 'Copy' }}</span>
             </button>
           </div>
 
@@ -64,22 +65,24 @@
         <div class="socials-wrapper">
           <h3 class="social-heading">Connect On Social & Dev Channels</h3>
           <div class="social-cards-grid">
-            <a
-              *ngFor="let social of socialLinks"
-              [href]="social.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="social-card glass-card"
-              [style.--hover-color]="social.color"
-              [attr.aria-label]="'Visit Arjun\'s ' + social.name + ' Profile'"
-            >
-              <i class="bx {{ social.icon }} social-icon"></i>
-              <div class="social-meta">
-                <span class="social-name">{{ social.name }}</span>
-                <span class="social-handle font-mono">{{ social.handle }}</span>
-              </div>
-              <i class="bx bx-right-arrow-alt social-arrow"></i>
-            </a>
+            @for (social of socialLinks; track social.name) {
+              <a
+                [href]="social.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-card glass-card"
+                appSpotlight
+                [style.--hover-color]="social.color"
+                [attr.aria-label]="'Visit Arjun\'s ' + social.name + ' Profile'"
+              >
+                <i class="bx {{ social.icon }} social-icon"></i>
+                <div class="social-meta">
+                  <span class="social-name">{{ social.name }}</span>
+                  <span class="social-handle font-mono">{{ social.handle }}</span>
+                </div>
+                <i class="bx bx-right-arrow-alt social-arrow"></i>
+              </a>
+            }
           </div>
         </div>
       </div>
@@ -144,20 +147,25 @@
           <button
             type="submit"
             class="btn-primary submit-btn"
-            [disabled]="isSubmitting"
+            [disabled]="isSubmitting()"
           >
-            <span *ngIf="!isSubmitting">
-              <i class="bx bx-send"></i> Send Message
-            </span>
-            <span *ngIf="isSubmitting">
-              <i class="bx bx-loader-alt bx-spin"></i> Preparing...
-            </span>
+            @if (!isSubmitting()) {
+              <span>
+                <i class="bx bx-send"></i> Send Message
+              </span>
+            } @else {
+              <span>
+                <i class="bx bx-loader-alt bx-spin"></i> Preparing...
+              </span>
+            }
           </button>
 
-          <div class="form-success-banner" *ngIf="submitSuccess">
-            <i class="bx bx-check-circle"></i>
-            <span>Opening email client with your message!</span>
-          </div>
+          @if (submitSuccess()) {
+            <div class="form-success-banner">
+              <i class="bx bx-check-circle"></i>
+              <span>Opening email client with your message!</span>
+            </div>
+          }
         </form>
       </div>
     </div>

@@ -174,4 +174,137 @@
   .role-title {
     font-size: 1.15rem;
   }
+
+  .progression-track {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .progression-steps {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .progression-arrow {
+    transform: rotate(90deg);
+    margin-left: 0.2rem;
+  }
+}
+
+/* Career Progression Stepper */
+.progression-track {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 9, 14, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.progression-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.progression-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.progression-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.progression-step.current {
+  background: rgba(0, 245, 160, 0.12);
+  border-color: rgba(0, 245, 160, 0.35);
+}
+
+.step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.progression-step.current .step-dot {
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+}
+
+.step-info {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.step-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.progression-step.current .step-title {
+  color: var(--text-main);
+}
+
+.step-period {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.progression-step.current .step-period {
+  color: var(--primary);
+}
+
+.progression-arrow {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+}
+
+/* Expand/Collapse Responsibilities Button */
+.experience-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.toggle-bullets-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--secondary);
+  background: rgba(0, 210, 255, 0.08);
+  border: 1px solid rgba(0, 210, 255, 0.25);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.toggle-bullets-btn:hover {
+  color: var(--primary);
+  background: rgba(0, 245, 160, 0.1);
+  border-color: rgba(0, 245, 160, 0.35);
 }
